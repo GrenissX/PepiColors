@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { CONTACT, PACKS, money } from '../composables/useConfig'
+import { prizeItems } from '../data/prizes'
 import ScoopWidget from './ScoopWidget.vue'
 
-const items = ['Esferos', 'Peines', 'Maquillaje mini', 'Stickers', 'Diademas', 'Skincare', 'Squishys', 'Cápsulas sorpresa']
+// La cinta muestra los mismos premios de la lista (data/prizes.ts)
+const items = prizeItems.map((p) => p.name)
+// ~3 segundos por premio para que la velocidad sea la misma sin importar cuántos haya
+const duration = `${items.length * 3}s`
 </script>
 
 <template>
@@ -17,15 +21,11 @@ const items = ['Esferos', 'Peines', 'Maquillaje mini', 'Stickers', 'Diademas', '
           <span class="l1">Cada cucharada</span>
           <span class="l2">es una sorpresa</span>
         </h1>
-        <p class="hero-sub">
-          Metemos la mano al tazón y sacamos tu pedido: esferos, peines, maquillaje mini y muchos
-          premios más. Tú eliges la cantidad, la suerte elige tus tesoros.
-        </p>
         <div class="hero-actions">
           <a class="btn btn-primary btn-lg" href="#pedido">Armar mi pedido</a>
           <a class="btn btn-ghost btn-lg" href="#como-funciona">Ver cómo funciona</a>
         </div>
-        <p class="hero-note">Desde <strong>{{ money(PACKS[0]?.price ?? 0) }}</strong> la cucharada · Envíos a todo Colombia · {{ CONTACT.phoneDisplay }}</p>
+        <p class="hero-note">Desde <strong>{{ money(PACKS[0]?.price ?? 0) }}</strong> la cucharada · Envíos a toda Colombia · {{ CONTACT.phoneDisplay }}</p>
       </div>
 
       <div class="hero-visual">
@@ -35,8 +35,8 @@ const items = ['Esferos', 'Peines', 'Maquillaje mini', 'Stickers', 'Diademas', '
         <svg class="sticker" viewBox="0 0 120 120" aria-hidden="true">
           <circle cx="60" cy="60" r="58" fill="var(--yellow-bowl)" />
           <path id="stk" d="M60,60 m-40,0 a40,40 0 1,1 80,0 a40,40 0 1,1 -80,0" fill="none" />
-          <text font-size="11.5" font-weight="700" fill="var(--plum)" letter-spacing="1.6" font-family="Baloo 2, sans-serif">
-            <textPath href="#stk">HECHO A MANO CON AMOR ·  HECHO A MANO ·</textPath>
+          <text font-size="11.5" font-weight="700" fill="var(--plum)" font-family="Baloo 2, sans-serif">
+            <textPath href="#stk" textLength="244" lengthAdjust="spacing">HECHO A MANO · CON AMOR ·</textPath>
           </text>
           <text x="60" y="72" text-anchor="middle" font-size="32">🥄</text>
         </svg>
@@ -44,7 +44,7 @@ const items = ['Esferos', 'Peines', 'Maquillaje mini', 'Stickers', 'Diademas', '
     </div>
 
     <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
+      <div class="marquee-track" :style="{ '--dur': duration }">
         <template v-for="g in 2" :key="g">
           <span v-for="item in items" :key="item">{{ item }} <i>✦</i></span>
         </template>
@@ -92,7 +92,6 @@ const items = ['Esferos', 'Peines', 'Maquillaje mini', 'Stickers', 'Diademas', '
   transform: rotate(-1.5deg);
 }
 
-.hero-sub { font-size: 1.12rem; max-width: 46ch; }
 .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1.8rem 0 1.2rem; }
 .hero-note { font-size: 0.92rem; }
 .hero-note strong { color: var(--pink-deep); }
@@ -116,9 +115,13 @@ const items = ['Esferos', 'Peines', 'Maquillaje mini', 'Stickers', 'Diademas', '
   position: relative; z-index: 2; margin: 0 -2rem; padding: 0.9rem 0;
   background: var(--pink-deep); color: #fff; transform: rotate(-1.4deg); overflow: hidden;
 }
-.marquee-track { display: flex; width: max-content; animation: scroll 28s linear infinite; }
+.marquee-track { display: flex; width: max-content; animation: scroll var(--dur, 28s) linear infinite; }
 .marquee-track span { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; padding: 0 1.2rem; white-space: nowrap; }
 .marquee-track i { font-style: normal; color: var(--yellow-bowl); margin-left: 1.2rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation-duration: var(--dur, 28s) !important; animation-iteration-count: infinite !important; }
+}
 
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -127,7 +130,6 @@ const items = ['Esferos', 'Peines', 'Maquillaje mini', 'Stickers', 'Diademas', '
 @media (max-width: 900px) {
   .hero-inner { grid-template-columns: 1fr; text-align: center; }
   .l2 { margin-inline: auto; }
-  .hero-sub { margin-inline: auto; }
   .hero-actions { justify-content: center; }
   .sticker { width: 92px; height: 92px; right: 2%; }
 }

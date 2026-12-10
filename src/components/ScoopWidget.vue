@@ -92,7 +92,7 @@ function scoop() {
     </div>
 
     <button class="scoop-btn" :disabled="disabled" @click="scoop">
-      <span>{{ disabled ? 'Sacando...' : 'Sacar una cucharada' }}</span>
+      <span>{{ disabled ? 'Sacando...' : 'Conoce nuestros premios' }}</span>
     </button>
 
     <Transition name="pop-in">
